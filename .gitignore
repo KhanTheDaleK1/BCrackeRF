@@ -1,0 +1,67 @@
+# Byte-compiled / optimized / DLL files
+__pycache__/
+*.pyc
+*.pyd
+*.pyo
+*.egg-info/
+.pytest_cache/
+
+# Distributions and packaging
+.Python
+build/
+dist/
+venv/
+env/
+.venv/
+
+# IDEs and editors
+.idea/
+.vscode/
+*.swp
+*~
+.DS_Store
+*.sublime-project
+*.sublime-workspace
+
+# OS generated files
+.mypy_cache/
+.ruff_cache/
+.tox/
+.coverage
+.coverage.*
+.hypothesis/
+.cache/
+*.sqlite3
+*.db
+*.log
+
+# Jupyter Notebook files
+.ipynb_checkpoints
+
+# Virtual environment
+.env
+
+# Crash logs
+*.stackdump
+
+# Docker
+.dockerignore
+
+# Specific to Python testing frameworks
+.eggs/
+.pytest_cache/
+.benchmarks/
+
+# MyPy
+.mypy_cache/
+
+# Pyright
+.pyright/
+
+# Rye
+.rye/
+
+# Project-specific files that should not be committed
+# e.g., configuration files with sensitive data
+# config.ini
+# settings.py
