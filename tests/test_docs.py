@@ -30,6 +30,12 @@ def test_readme_is_honest_about_implementation_status():
     assert "Implementation Status" in readme
     lower = readme.lower()
     assert "documentation only" in lower or ("mvp" in lower and "pending" in lower)
+    # Final-polish honesty guards: the new docs must explicitly mark the
+    # not-yet-built features as planned-only and must not let stale
+    # "docs-only / planned caveat" framing for the (now real) MVP creep back.
+    assert "not yet implemented" in lower
+    assert "frontend" in lower and "openwebrx" in lower and "uhubctl" in lower
+    assert "documentation only" not in lower
 
 
 def test_no_placeholder_license_holder():
@@ -64,6 +70,35 @@ def test_readme_referenced_artifacts_are_caveated():
     readme = _read("README.md")
     if not (ROOT / "requirements.txt").exists():
         assert "not yet" in readme.lower() or "not yet committed" in readme.lower()
+
+
+def test_docs_match_service_and_installer():
+    """README/CODEX ExecStart must equal bcrackrf.service's ExecStart
+    (modulo the absolute venv prefix), and install.sh/requirements docs
+    must describe the actual venv + `python3 -m pip` flow."""
+    service = _read("bcrackrf.service")
+    exec_start = next(
+        line.split("ExecStart=", 1)[1].strip()
+        for line in service.splitlines() if line.startswith("ExecStart=")
+    )
+    assert "venv/bin/gunicorn --bind ${BCRACKRF_HOST:-0.0.0.0}:${BCRACKRF_PORT:-5000} --workers 2 app:app" in exec_start
+    for name in ("README.md", "CODEX.md"):
+        text = _read(name)
+        assert "${BCRACKRF_HOST:-0.0.0.0}:${BCRACKRF_PORT:-5000}" in text, name
+        assert "--workers 2 app:app" in text, name
+    readme = _read("README.md")
+    assert "1-65535" in readme  # BCRACKRF_PORT validation documented
+    install = _read("install.sh")
+    assert "python3 -m venv venv" in install
+    assert "python3 -m pip install -r requirements.txt" in install
+    assert "python3 -m pip install --upgrade pip" in install
+    assert "python3 -m pip install" in readme  # documented venv/pip flow, no bare pip
+
+
+def test_gemini_md_reflects_mvp_status():
+    gemini = _read("GEMINI.md")
+    assert "MVP" in gemini
+    assert "/healthz" in gemini
 
 
 def test_ci_yml_exists_and_is_valid():

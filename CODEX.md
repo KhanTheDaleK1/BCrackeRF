@@ -16,7 +16,7 @@ The project is structured as follows:
 *   `tests/test_app.py`: Flask `test_client` tests for all endpoints, JSON 404/405, security headers, gunicorn pin, and systemd unit.
 *   `tests/test_docs.py`: Documentation honesty / repo hygiene tests.
 *   `bcrackrf.service`: Sample systemd unit running the app via `gunicorn app:app` (never the Flask dev server in production).
-*   `install.sh`: Skeleton idempotent installer (`set -euo pipefail`, executable).
+*   `install.sh`: Idempotent installer (`set -euo pipefail`, executable): apt-installs `python3-pip`/`python3-venv`, `cd`s to the script dir, creates `venv/` if missing, activates it, then `python3 -m pip install --upgrade pip` + `install -r requirements.txt`. It does not install the systemd unit.
 
 > **Implementation status:** MVP Flask skeleton is implemented. OpenWebRX/Docker integration and the frontend UI are still pending — see the Implementation Status and Roadmap sections in `README.md`.
 
@@ -29,14 +29,14 @@ The project is structured as follows:
 
 ## Development Setup
 
-The development setup requires Python 3.12+ for local/CI testing (gunicorn 23.0.0 itself supports Python >=3.7, so it also installs on older local interpreters). The production target is a Raspberry Pi 4 with Kali Linux and the hardware specified in the `README.md`.
+The development setup uses whatever `python3` is available locally (Flask 3.1.0/Werkzeug 3.1.9 need Python >=3.9; gunicorn 23.0.0 supports >=3.7). CI (`.github/workflows/ci.yml`) pins Python 3.12, which is also the recommended local version. The production target is a Raspberry Pi 4 with Kali Linux and the hardware specified in the `README.md`. `BCRACKRF_PORT` is validated at startup by `_parse_port` in `app.py`: non-integer or out-of-range (1-65535) values exit immediately with a friendly `SystemExit` message.
 
 ```bash
-python3 -m pip install -r requirements.txt
-python3 -m pip install -r requirements-dev.txt
+python3 -m venv venv && source venv/bin/activate
+python3 -m pip install -r requirements.txt -r requirements-dev.txt
 python3 -m pytest tests/ -v
 python3 app.py  # Flask dev server (local only); binds BCRACKRF_HOST:BCRACKRF_PORT (default 0.0.0.0:5000)
-# Production: gunicorn --bind 0.0.0.0:5000 --workers 2 app:app  (via bcrackrf.service / install.sh venv)
+# Production: venv/bin/gunicorn --bind ${BCRACKRF_HOST:-0.0.0.0}:${BCRACKRF_PORT:-5000} --workers 2 app:app  (exactly the bcrackrf.service ExecStart, via the install.sh venv)
 ```
 
 OpenWebRX/Docker controls and the HTML/CSS/JS frontend are not yet implemented. CI (`.github/workflows/ci.yml`) runs the same pytest suite on Python 3.12 for pushes to `main` and pull requests.
