@@ -1,12 +1,6 @@
-"""Documentation smoke tests.
-
-This repo is currently documentation-only (see README Implementation
-Status). These tests guard the docs against the exact regressions
-found in the Iteration-1 scout pass: stale org in clone URL,
-placeholder LICENSE holder, references to deleted files, and
-claims about files that don't exist in the tree.
-"""
-
+import pytest
+import subprocess
+import yaml
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -69,3 +63,23 @@ def test_readme_referenced_artifacts_are_caveated():
     readme = _read("README.md")
     if not (ROOT / "requirements.txt").exists():
         assert "not yet" in readme.lower() or "not yet committed" in readme.lower()
+
+
+def test_ci_yml_exists_and_is_valid():
+    ci_yml = ROOT / ".github/workflows/ci.yml"
+    assert ci_yml.exists(), "CI workflow file missing"
+    with open(ci_yml, "r") as f:
+        yaml.safe_load(f)
+
+
+def test_no_secrets_tracked():
+    result = subprocess.run(
+        ["git", "ls-files"], capture_output=True, text=True, check=True, cwd=ROOT
+    )
+    tracked_files = result.stdout.splitlines()
+    for file in tracked_files:
+        assert ".env" not in file, f"Secret file tracked: {file}"
+        assert ".pem" not in file, f"Secret file tracked: {file}"
+        assert ".key" not in file, f"Secret file tracked: {file}"
+        assert "token" not in file.lower(), f"Secret file tracked: {file}"
+        assert "secret" not in file.lower(), f"Secret file tracked: {file}"
