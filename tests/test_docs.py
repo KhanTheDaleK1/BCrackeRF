@@ -1,0 +1,71 @@
+"""Documentation smoke tests.
+
+This repo is currently documentation-only (see README Implementation
+Status). These tests guard the docs against the exact regressions
+found in the Iteration-1 scout pass: stale org in clone URL,
+placeholder LICENSE holder, references to deleted files, and
+claims about files that don't exist in the tree.
+"""
+
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+
+
+def _read(name: str) -> str:
+    path = ROOT / name
+    assert path.exists(), f"expected file missing: {name}"
+    return path.read_text(encoding="utf-8")
+
+
+def test_readme_exists_and_has_required_sections():
+    readme = _read("README.md")
+    for heading in ("Project Objective", "Hardware", "Installation", "Roadmap"):
+        assert heading in readme, f"README missing section: {heading}"
+
+
+def test_readme_clone_url_uses_current_org():
+    readme = _read("README.md")
+    assert "github.com/KhanTheDaleK1/BCrackeRF.git" in readme
+    # The old org was stale; it must not reappear as a clone URL.
+    assert "github.com/Evan-Ta-Chen" not in readme
+
+
+def test_readme_is_honest_about_implementation_status():
+    readme = _read("README.md")
+    assert "Implementation Status" in readme
+    assert "documentation only" in readme.lower()
+
+
+def test_no_placeholder_license_holder():
+    lic = _read("LICENSE")
+    assert "Your Name" not in lic
+    assert "MIT License" in lic
+
+
+def test_codex_does_not_reference_deleted_files():
+    codex = _read("CODEX.md")
+    assert "robots.txt" not in codex, "CODEX.md still references robots.txt (deleted in eb1700e)"
+    assert "sitemap.xml" not in codex, "CODEX.md still references sitemap.xml (deleted in eb1700e)"
+
+
+def test_no_stale_beechem_site_urls():
+    """Scan tracked text files for stale-domain URLs."""
+    needle = "beechem" + ".site"
+    for path in ROOT.rglob("*"):
+        if ".git" in path.parts or path.is_dir():
+            continue
+        if path.suffix.lower() not in {".md", ".txt", ".py", ".yml", ".yaml", ".sh"}:
+            continue
+        if path.resolve() == Path(__file__).resolve():
+            continue
+        text = path.read_text(encoding="utf-8", errors="ignore")
+        assert needle not in text, f"stale domain URL in {path.relative_to(ROOT)}"
+
+
+def test_readme_referenced_artifacts_are_caveated():
+    """README mentions requirements.txt / bcrackrf.service; while those
+    files are absent the README must caveat that they are not yet present."""
+    readme = _read("README.md")
+    if not (ROOT / "requirements.txt").exists():
+        assert "not yet" in readme.lower() or "not yet committed" in readme.lower()

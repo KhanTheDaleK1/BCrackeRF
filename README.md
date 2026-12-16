@@ -4,6 +4,17 @@
 
 BCrackRF is a versatile toolkit designed for both industrial and hobbyist applications. It transforms a Raspberry Pi into a powerful instrument for RF spectrum analysis, Wi-Fi troubleshooting, and network diagnostics, serving as an open-source alternative to commercial products like the NetAlly AirCheck G3.
 
+## 📊 Implementation Status
+
+> **Status: Documentation & design phase.** This repository currently contains **documentation only** — there is **no application code yet** (no `requirements.txt`, no `app.py`/Flask source, no `bcrackrf.service`, no `install.sh`). The sections below describe the **planned architecture and setup procedure** for the Raspberry Pi build, not a runnable checkout.  
+> The hardware build and design docs are the deliverable today; the Python/Flask backend, frontend, systemd unit, and install scripts are tracked on the [Roadmap](#-project-roadmap) below and will be added before this can be cloned and run.
+
+What **is** in this repo today:
+
+* `README.md` — project vision, hardware bill of materials, planned tech stack, and setup/runbook
+* `CODEX.md` / `GEMINI.md` — contributor/agent orientation docs
+* `CONTRIBUTING.md`, `LICENSE` (MIT)
+
 ## 🧠 Project Objective
 
 The primary goal of BCrackRF is to create a portable and extensible platform for wireless analysis. It is built to be equally effective in rugged industrial environments (like troubleshooting Wi-Fi connectivity in a factory or cast house) and for personal RF hobbyist use (such as spectrum monitoring, wardriving, and general wireless testing). The system is designed around a touch-friendly web interface that automates complex backend processes, making powerful tools accessible at the tap of a button.
@@ -52,6 +63,8 @@ The system is built on a foundation of powerful open-source tools, orchestrated 
 
 ## 🚀 Installation & Setup
 
+> **Note:** Steps 5–8 below assume the application sources (`requirements.txt`, `bcrackrf.service`, templates) are present. They are **not yet committed** — see [Implementation Status](#-implementation-status). Until then, you can use steps 1–4 to prepare the Pi and OpenWebRX container, and use the rest as the target runbook once the code lands.
+
 1.  **Flash OS:** Flash the 64-bit Kali Linux for Raspberry Pi image to a microSD card.
 2.  **Initial Configuration:**
       * Configure `/boot/firmware/config.txt` for the display and performance settings.
@@ -71,8 +84,8 @@ The system is built on a foundation of powerful open-source tools, orchestrated 
     ```
 5.  **Clone the Repository:**
     ```bash
-    git clone https://github.com/Evan-Ta-Chen/BCrackRF.git
-    cd BCrackRF
+    git clone https://github.com/KhanTheDaleK1/BCrackeRF.git
+    cd BCrackeRF
     ```
 6.  **Set up Python Environment:**
     ```bash
@@ -80,7 +93,7 @@ The system is built on a foundation of powerful open-source tools, orchestrated 
     source venv/bin/activate
     pip install -r requirements.txt
     ```
-7.  **Systemd Service:** Create a `systemd` service file to auto-start the Flask application on boot. (A sample `bcrackrf.service` file is included in the repository).
+7.  **Systemd Service:** Create a `systemd` service file to auto-start the Flask application on boot. (A sample `bcrackrf.service` file will be included in the repository once the application code lands — see [Implementation Status](#-implementation-status)).
 8.  **Kiosk Mode:** Configure Kali to auto-launch Chromium in kiosk mode, pointing to the local Flask server.
 
 ## 🕹️ Usage
