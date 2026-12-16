@@ -1,0 +1,12 @@
+[Unit]
+Description=BCrackRF Flask App
+After=network.target
+
+[Service]
+User=pi
+WorkingDirectory=/home/pi/BCrackeRF
+ExecStart=/home/pi/BCrackeRF/venv/bin/python app.py
+Restart=always
+
+[Install]
+WantedBy=multi-user.target

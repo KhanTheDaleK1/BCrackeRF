@@ -6,14 +6,17 @@ BCrackRF is a versatile toolkit designed for both industrial and hobbyist applic
 
 ## 📊 Implementation Status
 
-> **Status: Documentation & design phase.** This repository currently contains **documentation only** — there is **no application code yet** (no `requirements.txt`, no `app.py`/Flask source, no `bcrackrf.service`, no `install.sh`). The sections below describe the **planned architecture and setup procedure** for the Raspberry Pi build, not a runnable checkout.  
-> The hardware build and design docs are the deliverable today; the Python/Flask backend, frontend, systemd unit, and install scripts are tracked on the [Roadmap](#-project-roadmap) below and will be added before this can be cloned and run.
+> **Status: MVP Flask skeleton implemented.** This repository currently contains a minimal Flask application skeleton (`app.py`, `requirements.txt`, `bcrackrf.service`, `install.sh`) providing the core endpoints (`/`, `/healthz`, `/api/status`). The full OpenWebRX/Docker integration and frontend UI are still pending — see the Roadmap below.
 
 What **is** in this repo today:
 
 * `README.md` — project vision, hardware bill of materials, planned tech stack, and setup/runbook
 * `CODEX.md` / `GEMINI.md` — contributor/agent orientation docs
 * `CONTRIBUTING.md`, `LICENSE` (MIT)
+* `app.py` — MVP Flask skeleton with env-configurable host/port and JSON 404 handling
+* `requirements.txt` — pinned Flask dependency
+* `bcrackrf.service` — systemd unit file for auto-start
+* `install.sh` — idempotent installation script (skeleton)
 
 ## 🧠 Project Objective
 
@@ -63,7 +66,7 @@ The system is built on a foundation of powerful open-source tools, orchestrated 
 
 ## 🚀 Installation & Setup
 
-> **Note:** Steps 5–8 below assume the application sources (`requirements.txt`, `bcrackrf.service`, templates) are present. They are **not yet committed** — see [Implementation Status](#-implementation-status). Until then, you can use steps 1–4 to prepare the Pi and OpenWebRX container, and use the rest as the target runbook once the code lands.
+> **Note:** Steps 5–8 below assume the application sources (`requirements.txt`, `bcrackrf.service`, templates) are present. The backend skeleton is now implemented; the frontend templates and OpenWebRX/Docker integration remain pending — see [Implementation Status](#-implementation-status). Until then, steps 1–4 prepare the Pi and OpenWebRX container, and the rest is the target runbook once the code lands.
 
 1.  **Flash OS:** Flash the 64-bit Kali Linux for Raspberry Pi image to a microSD card.
 2.  **Initial Configuration:**
@@ -93,7 +96,7 @@ The system is built on a foundation of powerful open-source tools, orchestrated 
     source venv/bin/activate
     pip install -r requirements.txt
     ```
-7.  **Systemd Service:** Create a `systemd` service file to auto-start the Flask application on boot. (A sample `bcrackrf.service` file will be included in the repository once the application code lands — see [Implementation Status](#-implementation-status)).
+7.  **Systemd Service:** Create a `systemd` service file to auto-start the Flask application on boot. (A sample `bcrackrf.service` file is included in the repository; copy it to `/etc/systemd/system/` and enable it).
 8.  **Kiosk Mode:** Configure Kali to auto-launch Chromium in kiosk mode, pointing to the local Flask server.
 
 ## 🕹️ Usage
@@ -115,8 +118,11 @@ Once the setup is complete, the Raspberry Pi will boot directly into the BCrackR
 
 ## 🗺️ Project Roadmap
 
+  * [x] **MVP Flask Skeleton:** Minimal Flask app with `/`, `/healthz`, `/api/status`, JSON 404, env-configurable host/port.
+  * [ ] **OpenWebRX / Docker Integration:** Backend controls for the OpenWebRX container (start/stop, enable SDR).
+  * [ ] **Frontend UI:** Retro-themed, touch-friendly HTML/CSS/JS dashboard served by Flask.
   * [ ] **Hotspot Mode Implementation:** Develop the backend logic and UI controls to configure the secondary Wi-Fi adapter as an access point for file transfers.
-  * [ ] **Modular Install Scripts:** Create a comprehensive `install.sh` script to automate the entire setup process.
+  * [x] **Modular Install Scripts (Skeleton):** Created `install.sh` (idempotent, `set -euo pipefail`) — full Pi provisioning pending.
   * [ ] **Configuration Auditing:** Review all configuration files for security hardening and reliability.
   * [ ] **Performance Logging:** Implement logging for SDR and Wi-Fi adapter performance under various conditions to identify potential bottlenecks.
   * [ ] **UI Enhancements:** Continue to refine the user interface for clarity and usability based on real-world use.

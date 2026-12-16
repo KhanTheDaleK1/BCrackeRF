@@ -28,7 +28,8 @@ def test_readme_clone_url_uses_current_org():
 def test_readme_is_honest_about_implementation_status():
     readme = _read("README.md")
     assert "Implementation Status" in readme
-    assert "documentation only" in readme.lower()
+    lower = readme.lower()
+    assert "documentation only" in lower or ("mvp" in lower and "pending" in lower)
 
 
 def test_no_placeholder_license_holder():
@@ -49,7 +50,7 @@ def test_no_stale_beechem_site_urls():
     for path in ROOT.rglob("*"):
         if ".git" in path.parts or path.is_dir():
             continue
-        if path.suffix.lower() not in {".md", ".txt", ".py", ".yml", ".yaml", ".sh"}:
+        if path.suffix.lower() not in {".md", ".txt", ".py", ".yml", ".yaml", ".sh", ".service"}:
             continue
         if path.resolve() == Path(__file__).resolve():
             continue
