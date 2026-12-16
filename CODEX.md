@@ -38,6 +38,6 @@ python3 -m pytest tests/ -v
 python3 app.py  # binds BCRACKRF_HOST:BCRACKRF_PORT (default 0.0.0.0:5000)
 ```
 
-OpenWebRX/Docker controls and the HTML/CSS/JS frontend are not yet implemented.
+OpenWebRX/Docker controls and the HTML/CSS/JS frontend are not yet implemented. CI (`.github/workflows/ci.yml`) runs the same pytest suite on Python 3.12 for pushes to `main` and pull requests.
 
 *This document is intended for developers and contributors.*

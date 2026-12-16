@@ -18,6 +18,24 @@ What **is** in this repo today:
 * `bcrackrf.service` — systemd unit file for auto-start
 * `install.sh` — idempotent installation script (skeleton)
 
+**Endpoints (MVP):**
+
+| Method | Path | Description | Response |
+| ------ | ---- | ----------- | -------- |
+| GET | `/` | Plain-text liveness note | `BCrackRF API is running.` |
+| GET | `/healthz` | Health check | `{"status": "ok"}` (200) |
+| GET | `/api/status` | App status/version | `{"status": "running", "version": "0.1.0"}` (200) |
+| any | other | Unknown route | `{"error": "Not Found"}` (404, JSON) |
+
+**Configuration:** `BCRACKRF_HOST` (default `0.0.0.0`) and `BCRACKRF_PORT` (default `5000`) env vars control bind address/port.
+
+**Quick local run:**
+```bash
+pip install -r requirements.txt
+python3 app.py   # binds 0.0.0.0:5000 unless env vars override
+curl localhost:5000/healthz
+```
+
 ## 🧠 Project Objective
 
 The primary goal of BCrackRF is to create a portable and extensible platform for wireless analysis. It is built to be equally effective in rugged industrial environments (like troubleshooting Wi-Fi connectivity in a factory or cast house) and for personal RF hobbyist use (such as spectrum monitoring, wardriving, and general wireless testing). The system is designed around a touch-friendly web interface that automates complex backend processes, making powerful tools accessible at the tap of a button.
