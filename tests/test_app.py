@@ -1,7 +1,19 @@
 import pytest
+import re
 import subprocess
 import sys
+from pathlib import Path
+
 from app import app, _parse_port
+
+ROOT = Path(__file__).resolve().parent.parent
+
+
+def assert_security_headers(resp):
+    assert resp.headers.get("X-Content-Type-Options") == "nosniff"
+    assert resp.headers.get("X-Frame-Options") == "DENY"
+    assert resp.headers.get("Referrer-Policy") == "no-referrer"
+    assert resp.headers.get("Cache-Control") == "no-store"
 
 @pytest.fixture
 def client():
@@ -46,6 +58,51 @@ def test_parse_port_accepts_valid_ports():
 def test_parse_port_rejects_invalid_ports(raw):
     with pytest.raises(SystemExit):
         _parse_port(raw)
+
+def test_security_headers_index(client):
+    assert_security_headers(client.get("/"))
+
+
+def test_security_headers_healthz(client):
+    assert_security_headers(client.get("/healthz"))
+
+
+def test_security_headers_api_status(client):
+    assert_security_headers(client.get("/api/status"))
+
+
+def test_security_headers_404_json(client):
+    rv = client.get("/nonexistent")
+    assert rv.status_code == 404
+    assert rv.content_type == "application/json"
+    assert rv.json == {"error": "Not Found"}
+    assert_security_headers(rv)
+
+
+def test_security_headers_405_json(client):
+    rv = client.post("/healthz")
+    assert rv.status_code == 405
+    assert rv.content_type == "application/json"
+    assert rv.json == {"error": "Method Not Allowed"}
+    assert_security_headers(rv)
+
+
+def test_requirements_pins_gunicorn():
+    req = (ROOT / "requirements.txt").read_text(encoding="utf-8")
+    match = re.search(r"(?mi)^gunicorn==([^\s;]+)", req)
+    assert match, "requirements.txt must pin gunicorn with =="
+    assert re.fullmatch(r"\d+\.\d+\.\d+", match.group(1)), match.group(1)
+    assert "Flask==3.1.0" in req
+    assert "Werkzeug==3.1.9" in req
+
+
+def test_systemd_service_uses_gunicorn_not_dev_server():
+    service = (ROOT / "bcrackrf.service").read_text(encoding="utf-8")
+    assert "gunicorn" in service
+    assert "app:app" in service
+    assert "python app.py" not in service
+    assert "app.py" not in service.split("ExecStart=", 1)[-1]
+
 
 def test_bad_port_env_exits_cleanly():
     # End-to-end: invalid BCRACKRF_PORT must fail with the friendly

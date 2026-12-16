@@ -23,6 +23,15 @@ def _parse_port(raw: str) -> int:
 
 PORT = _parse_port(os.environ.get("BCRACKRF_PORT", "5000"))
 
+@app.after_request
+def set_security_headers(response):
+    response.headers["X-Content-Type-Options"] = "nosniff"
+    response.headers["X-Frame-Options"] = "DENY"
+    response.headers["Referrer-Policy"] = "no-referrer"
+    response.headers["Cache-Control"] = "no-store"
+    return response
+
+
 @app.route("/", methods=["GET"])
 def index():
     return "BCrackRF API is running."

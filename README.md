@@ -13,9 +13,9 @@ What **is** in this repo today:
 * `README.md` — project vision, hardware bill of materials, planned tech stack, and setup/runbook
 * `CODEX.md` / `GEMINI.md` — contributor/agent orientation docs
 * `CONTRIBUTING.md`, `LICENSE` (MIT)
-* `app.py` — MVP Flask skeleton with env-configurable host/port and JSON 404 handling
-* `requirements.txt` — pinned Flask dependency
-* `bcrackrf.service` — systemd unit file for auto-start
+* `app.py` — MVP Flask skeleton with env-configurable host/port, JSON 404/405 handling, and security headers (`X-Content-Type-Options`, `X-Frame-Options`, `Referrer-Policy`, `Cache-Control: no-store`)
+* `requirements.txt` — pinned Flask, Werkzeug, and gunicorn dependencies
+* `bcrackrf.service` — systemd unit file running the app under gunicorn (production WSGI server)
 * `install.sh` — idempotent installation script (skeleton)
 
 **Endpoints (MVP):**
@@ -26,15 +26,26 @@ What **is** in this repo today:
 | GET | `/healthz` | Health check | `{"status": "ok"}` (200) |
 | GET | `/api/status` | App status/version | `{"status": "running", "version": "0.1.0"}` (200) |
 | any | other | Unknown route | `{"error": "Not Found"}` (404, JSON) |
+| wrong method | e.g. POST `/healthz` | Method not allowed on known route | `{"error": "Method Not Allowed"}` (405, JSON) |
+
+All responses include security headers: `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`, `Referrer-Policy: no-referrer`, and `Cache-Control: no-store`.
 
 **Configuration:** `BCRACKRF_HOST` (default `0.0.0.0`) and `BCRACKRF_PORT` (default `5000`) env vars control bind address/port.
 
 **Quick local run:**
 ```bash
-pip install -r requirements.txt
-python3 app.py   # binds 0.0.0.0:5000 unless env vars override
+python3 -m pip install -r requirements.txt
+python3 app.py   # Flask dev server — local development only (binds 0.0.0.0:5000 unless env vars override)
 curl localhost:5000/healthz
 ```
+
+**Production run (gunicorn):** The systemd unit (`bcrackrf.service`) runs the app under [gunicorn](https://gunicorn.org/) instead of the Flask development server:
+
+```bash
+gunicorn --bind 0.0.0.0:5000 --workers 2 app:app
+```
+
+`install.sh` creates/uses `venv/`, upgrades pip, and installs `requirements.txt` (which now includes the pinned `gunicorn==23.0.0`, compatible with Flask 3.1.0/Werkzeug 3.1.9 and Python 3.9+ including the Python 3.12 used in CI and on the Pi). Override bind/port for gunicorn via `BCRACKRF_HOST`/`BCRACKRF_PORT` in the systemd unit environment.
 
 ## 🧠 Project Objective
 
@@ -114,7 +125,7 @@ The system is built on a foundation of powerful open-source tools, orchestrated 
     source venv/bin/activate
     pip install -r requirements.txt
     ```
-7.  **Systemd Service:** Create a `systemd` service file to auto-start the Flask application on boot. (A sample `bcrackrf.service` file is included in the repository; copy it to `/etc/systemd/system/` and enable it).
+7.  **Systemd Service:** Create a `systemd` service file to auto-start the Flask application on boot via gunicorn (`ExecStart=.../venv/bin/gunicorn ... app:app`, never the Flask dev server in production). (A sample `bcrackrf.service` file is included in the repository; copy it to `/etc/systemd/system/` and enable it).
 8.  **Kiosk Mode:** Configure Kali to auto-launch Chromium in kiosk mode, pointing to the local Flask server.
 
 ## 🕹️ Usage
@@ -136,7 +147,8 @@ Once the setup is complete, the Raspberry Pi will boot directly into the BCrackR
 
 ## 🗺️ Project Roadmap
 
-  * [x] **MVP Flask Skeleton:** Minimal Flask app with `/`, `/healthz`, `/api/status`, JSON 404, env-configurable host/port.
+  * [x] **MVP Flask Skeleton:** Minimal Flask app with `/`, `/healthz`, `/api/status`, JSON 404/405, env-configurable host/port, security headers.
+  * [x] **Production Server:** `gunicorn==23.0.0` pinned in `requirements.txt`; `bcrackrf.service` runs `gunicorn app:app` (not the Flask dev server).
   * [ ] **OpenWebRX / Docker Integration:** Backend controls for the OpenWebRX container (start/stop, enable SDR).
   * [ ] **Frontend UI:** Retro-themed, touch-friendly HTML/CSS/JS dashboard served by Flask.
   * [ ] **Hotspot Mode Implementation:** Develop the backend logic and UI controls to configure the secondary Wi-Fi adapter as an access point for file transfers.
