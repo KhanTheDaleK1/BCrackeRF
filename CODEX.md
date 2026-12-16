@@ -11,7 +11,7 @@ The project is structured as follows:
 *   `README.md` / `CODEX.md` / `GEMINI.md` / `CONTRIBUTING.md`: Project documentation.
 *   `LICENSE`: MIT license.
 *   `app.py`: MVP Flask application (endpoints: `/`, `/healthz`, `/api/status`).
-*   `requirements.txt`: Pinned Flask dependency (`Flask==3.0.3`).
+*   `requirements.txt`: Pinned Flask + Werkzeug dependencies (`Flask==3.1.0`, `Werkzeug==3.1.9`).
 *   `requirements-dev.txt`: Dev/test dependencies (`pytest`, `pyyaml`).
 *   `tests/test_app.py`: Flask `test_client` tests for all endpoints + JSON 404.
 *   `tests/test_docs.py`: Documentation honesty / repo hygiene tests.

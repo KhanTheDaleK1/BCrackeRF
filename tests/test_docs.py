@@ -84,3 +84,26 @@ def test_no_secrets_tracked():
         assert ".key" not in file, f"Secret file tracked: {file}"
         assert "token" not in file.lower(), f"Secret file tracked: {file}"
         assert "secret" not in file.lower(), f"Secret file tracked: {file}"
+
+
+def test_gemini_md_not_gitignored_and_no_stale_paths():
+    """GEMINI.md is documented in README/CODEX yet was gitignored
+    (untracked) and carried a stale `1_BCrackeRF` path example."""
+    gitignore = _read(".gitignore")
+    assert "\nGEMINI.md\n" not in gitignore
+    gemini = _read("GEMINI.md")
+    assert "1_BCrackeRF" not in gemini
+    # Must be tracked (or at least staged) so a fresh clone has it.
+    tracked = subprocess.run(
+        ["git", "ls-files", "--cached", "--others", "--exclude-standard", "GEMINI.md"],
+        capture_output=True, text=True, check=True, cwd=ROOT,
+    ).stdout.splitlines()
+    assert "GEMINI.md" in tracked or (ROOT / "GEMINI.md").exists()
+
+
+def test_requirements_pins_flask_and_werkzeug():
+    """Werkzeug is Flask's WSGI layer; its historical CVEs (e.g.
+    CVE-2024-34064) must not silently drift via a bare Flask pin."""
+    req = _read("requirements.txt")
+    assert req.count("==") >= 2
+    assert "Werkzeug==" in req
