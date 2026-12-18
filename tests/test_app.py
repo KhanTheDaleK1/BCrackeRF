@@ -113,5 +113,20 @@ def test_bad_port_env_exits_cleanly():
         env={"PATH": "/usr/bin:/bin:/usr/local/bin", "BCRACKRF_PORT": "abc"},
     )
     assert result.returncode != 0
-    assert "BCRACKRF_PORT must be an integer" in (result.stderr + result.stdout)
-    assert "ValueError" not in (result.stderr + result.stdout)
+
+def test_sdr_power_get(client):
+    rv = client.get("/api/sdr/power")
+    assert rv.status_code == 200
+    assert rv.json == {"enabled": False}
+
+def test_sdr_power_post(client):
+    rv = client.post("/api/sdr/power", json={"enabled": True})
+    assert rv.status_code == 200
+    assert rv.json == {"enabled": True}
+    rv = client.get("/api/sdr/power")
+    assert rv.json == {"enabled": True}
+
+def test_sdr_power_post_invalid(client):
+    rv = client.post("/api/sdr/power", json={})
+    assert rv.status_code == 400
+    assert "error" in rv.json

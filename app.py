@@ -1,7 +1,9 @@
 import os
-from flask import Flask, jsonify
+from flask import Flask, jsonify, request
+from sdr_control import SDRControl
 
 app = Flask(__name__)
+sdr = SDRControl()
 
 # Env-configurable host/port
 HOST = os.environ.get("BCRACKRF_HOST", "0.0.0.0")
@@ -46,6 +48,17 @@ def api_status():
         status="running",
         version="0.1.0"
     ), 200
+
+@app.route("/api/sdr/power", methods=["GET", "POST"])
+def sdr_power():
+    if request.method == "POST":
+        data = request.get_json()
+        if not data or "enabled" not in data:
+            return jsonify(error="Invalid request, 'enabled' (bool) required"), 400
+        sdr.set_power(data["enabled"])
+        return jsonify(enabled=sdr.get_power()), 200
+    else:
+        return jsonify(enabled=sdr.get_power()), 200
 
 @app.errorhandler(404)
 def resource_not_found(e):
